@@ -14,3 +14,6 @@ This directory holds the authored chapters, [configuration](config.yaml),
 The [render guide](../quickstart.md#pinned-template-render) binds fresh
 fixture output to these source sections. The [released manuscript](../release_evidence.md)
 is the reference for historical live observations.
+
+The [frozen fixture](../reference/manuscript_fixture.md) records the values,
+captions and figures for the reproducible offline reader.
