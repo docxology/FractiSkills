@@ -1,0 +1,442 @@
+{
+  "archive": {
+    "bytes": 784475,
+    "name": "fractiskills-v1.tar.gz",
+    "sha256": "e3a64916410d196bc2ccbc7992bbf2a37b2dc4b1417d387d29aac02c3d36c2aa"
+  },
+  "caption_token_count": 13,
+  "fixture_totals": {
+    "AUGMENT_ATTEMPTS": "2",
+    "AUGMENT_FAILED": "0",
+    "AUGMENT_OK": "2",
+    "BASE_URL": "http://127.0.0.1:38707/",
+    "OBSERVATION_WINDOW": "2026-12-03T17:09:02.527716+00:00 through 2026-12-03T17:09:02.614146+00:00 (UTC)",
+    "SECTION_COUNT": "2",
+    "SKILL_COUNT": "5",
+    "TOTAL_PAGES": "5",
+    "TOTAL_WORDS": "1502"
+  },
+  "members": {
+    "output/data/augmentation_receipts.jsonl": {
+      "sha256": "67c496b3e2c456f2adc8fffc46e6bcc8847b981cf0850168e22717faf16bd2e2",
+      "size": 713
+    },
+    "output/data/figure_registry.json": {
+      "sha256": "ae51f10a656ff574eb0fe0b888fb0d693751a711165bb4ad88ab17dccdacf29f",
+      "size": 6086
+    },
+    "output/data/fractiskills_analysis.json": {
+      "sha256": "d3bf9259c7cbe89b218da6c9a39ef9762e1ec51c7c4aa97ed9f4180ecf903665",
+      "size": 6597
+    },
+    "output/data/inventory.json": {
+      "sha256": "8a893442d526955e4f47bfabef17cab0725b60a00dad40eeff6459b6b66a2eb8",
+      "size": 2024
+    },
+    "output/data/manuscript_receipt.json": {
+      "sha256": "a4d9d7395ec55526d31592d3b95721eb14bee53bdacc4aade41a067dcf6387ef",
+      "size": 3451
+    },
+    "output/data/manuscript_variables.json": {
+      "sha256": "89beef1dac3f317e107886343bab55aa7662fc273ca7dbc6f7c94d77d937bb31",
+      "size": 6647
+    },
+    "output/data/publish_receipt.json": {
+      "sha256": "4b98f4afb6180b35542f4c3a76ade2a2f51ff227aeaf5f9bc510e3d15b9921cb",
+      "size": 1337
+    },
+    "output/data/render_summary.json": {
+      "sha256": "4f52b055efb5203becfb2932ae74ecd1f3c3146578bec208cabb16896fc79730",
+      "size": 851
+    },
+    "output/data/skills.csv": {
+      "sha256": "2a62f4efeeed1b9ca10213a913d4b4f4c912c343a76b9eeb2e8508c94221f949",
+      "size": 647
+    },
+    "output/figures/cover.png": {
+      "sha256": "db7c0bb8317bcdcbe3f6d573681e7f68899a2e3e34e2760e26cd881af463e6b0",
+      "size": 241920
+    },
+    "output/figures/fig1-site-sections.png": {
+      "sha256": "a74934c5f03e978f32adfcdf5706d1d132841fa880b60b3b83ef99c2f8065a38",
+      "size": 38834
+    },
+    "output/figures/fig10-augmentation-effect.png": {
+      "sha256": "8c0f241528039ed0a627574ca9e6ffaf0a76837e8007d5c864a8a115e19d0970",
+      "size": 54930
+    },
+    "output/figures/fig11-words-vs-pages.png": {
+      "sha256": "d442cf651db1e4f904d04c58c00ea34dd8f1ebb38b769cd24184ba5598e35f88",
+      "size": 81948
+    },
+    "output/figures/fig12-cumulative-words.png": {
+      "sha256": "6cd41f73d83f998a2fc7fb6e7a49e7ba90a17bc58ee44412360a22fe5e6cf3df",
+      "size": 74236
+    },
+    "output/figures/fig13-section-adjacency.png": {
+      "sha256": "50a3059ec843d92142669fae6e56fab66ca0d5b285f8b752fa07fb98b08a5d96",
+      "size": 62901
+    },
+    "output/figures/fig2-discovery-provenance.png": {
+      "sha256": "7be8198e30036c6a8c873931c0e53550c4e7c0c91a58ac57d5322e1170c37156",
+      "size": 46752
+    },
+    "output/figures/fig3-corpus-share.png": {
+      "sha256": "be72a869917a6fae42c5a36ad1c335214b3c9738b14cddf3b302644d1c118ca0",
+      "size": 44364
+    },
+    "output/figures/fig4-skill-size-distribution.png": {
+      "sha256": "a3a1b79679b23e21b84946f2e242520374b2cb33e8ed640ae20b4f5188819a04",
+      "size": 39970
+    },
+    "output/figures/fig5-section-link-graph.png": {
+      "sha256": "fb52b933e598460909350ce6d73b9bcf5ea8d2c7fd320eb012a7d567c456379a",
+      "size": 56730
+    },
+    "output/figures/fig6-augmentation.png": {
+      "sha256": "5c7afbcdb33825c84bb105db786e87e7e89fe330b9b55ef66426036f5b40dda8",
+      "size": 59849
+    },
+    "output/figures/fig7-discovery-funnel.png": {
+      "sha256": "c68a0ced2de17d7b185aedfe9ad5400e1303cbe855315389b2162240c491bc1f",
+      "size": 58118
+    },
+    "output/figures/fig8-crawl-depth.png": {
+      "sha256": "1e67f07b163aef65cedb517e5840d15052bc2c8978f04594db547dc97982260f",
+      "size": 30831
+    },
+    "output/figures/fig9-top-indegree.png": {
+      "sha256": "32b8b59a519a5099606656df104f9433f0ee41580b81aaa13d243e5084e4005c",
+      "size": 45002
+    },
+    "output/figures/figure_registry.json": {
+      "sha256": "21587be8b881dc995a766fdf6e32c34e80f2ea5a1b7a8b3fce9bf3b92a48826b",
+      "size": 5657
+    },
+    "output/manuscript/00_abstract.md": {
+      "sha256": "6bcbca0b6dab6e3cabfd77acdb950f25dacdfad74c4e021e5e0f1df854925e95",
+      "size": 2045
+    },
+    "output/manuscript/01_introduction.md": {
+      "sha256": "5d6056459d05bc7ce9ce004b8ba7cae3fefaa335a2b0789b0f9583f7fff344a3",
+      "size": 3550
+    },
+    "output/manuscript/02_background.md": {
+      "sha256": "177dff31394efc24d22a491051ea30f3ccadc1aa2cae00f86d0100f26fa31daf",
+      "size": 2092
+    },
+    "output/manuscript/03_methods.md": {
+      "sha256": "2d7a12e36f107e6a7e37854c71d3fc4363be31b9f422f8c74fa4ec3164590af4",
+      "size": 6353
+    },
+    "output/manuscript/04_results.md": {
+      "sha256": "9ef1b1595297ec8a9ec93504d53125b7483eee1790178c90614406855ba62a85",
+      "size": 6148
+    },
+    "output/manuscript/05_visualizations.md": {
+      "sha256": "16be7030065a49ba650dff8400c9c1e0888c0c5bb4bc6b719b5af659a1dfce72",
+      "size": 5638
+    },
+    "output/manuscript/06_skill_catalog.md": {
+      "sha256": "c610f18816e9c8218c40e66a031d3f7af3007794a2ac334ffead84cb0603b6a1",
+      "size": 2034
+    },
+    "output/manuscript/07_discussion_and_limitations.md": {
+      "sha256": "5d6d7dbc9bc57337a1c88c9d7e68ee3cbba4e16acaf8f98ca6bdda3a59392908",
+      "size": 3981
+    },
+    "output/manuscript/08_scope_and_related_work.md": {
+      "sha256": "d0974336f7945b9db82775a4f6e97a607cecb7eb29ad6a9cced033e7fde43752",
+      "size": 2632
+    },
+    "output/manuscript/09_reproducibility.md": {
+      "sha256": "74eecc85909dbac4bf21c7edb748c77f72906bdfcca0add9e0e815c01dd6beb9",
+      "size": 4695
+    },
+    "output/manuscript/10_glossary.md": {
+      "sha256": "1bf58ac133cb5f3ef6a79da2059016466e23a40fea1c161109aa23fdae1c7e77",
+      "size": 2876
+    },
+    "output/manuscript/11_scope_summary.md": {
+      "sha256": "9884c9cc3d3eefadd2a8986c9bae2fd7b07adb76af1464761e996650ff83a710",
+      "size": 1182
+    },
+    "output/manuscript/99_references.md": {
+      "sha256": "9722cc61ce7098b5459fab19a314513a3086f39bb80f5476cde75a0d42286d8c",
+      "size": 139
+    },
+    "output/manuscript/config.yaml": {
+      "sha256": "88dc3364c80abd33e78e98595f5ad0442151a1c544340225151ae91d7daad6fd",
+      "size": 1280
+    },
+    "output/manuscript/layer_contract.yaml": {
+      "sha256": "9cadb906bdbfcfd8747eff60c6c7534089a0e4ff3056d9569b76b81523e8d5c5",
+      "size": 1336
+    },
+    "output/manuscript/preamble.md": {
+      "sha256": "a82cf37b3f289098039e7d20e09a6d7e1aa535b25c15fb2c0557b85bcaa4f9eb",
+      "size": 922
+    },
+    "output/manuscript/references.bib": {
+      "sha256": "b94c105b4bfce39bc2a02bbafe265cdd111f79ad43ccf2d639a1da16d5a77207",
+      "size": 1236
+    }
+  },
+  "pinned_reader_on_signed_source": {
+    "epoch": 1796301552,
+    "evidence_origin_visible_in_pdf_and_html": "fixture",
+    "fingerprints": {
+      "config": {
+        "file_count": 15,
+        "sha256": "7269b5177c79bdec9b1b0ee6ee16e3d82b9d35dc614f436f595a4169dec52a8f"
+      },
+      "output": {
+        "file_count": 60,
+        "sha256": "2ca08ca58fe46be40981ef64f7853c74ed7c31242700c641b635a47e3abd40f0"
+      },
+      "source": {
+        "file_count": 1661,
+        "sha256": "6b8eeb2dc9cb8f63883fafd7b55c24cef167b24044972a899d65abbed66cc505"
+      },
+      "stage": {
+        "file_count": 1650,
+        "sha256": "2e22fab62669520517a9bf112b9dc5bc1d801787aebf51c9bcf4135813fb2feb"
+      }
+    },
+    "html": {
+      "index.html": {
+        "sha256": "bb4b0919bd2fe4f2f55562668505be3f6eaf17ed5a3b0506eb1330abc6367cdf",
+        "size": 88964
+      },
+      "manuscript__00_abstract.html": {
+        "sha256": "01ee370cc3975219cdbaa12cbfcc4e9164d27c54830363f883d131ac29f7b3c7",
+        "size": 20689
+      },
+      "manuscript__01_introduction.html": {
+        "sha256": "e14583656629e29eb1bb460d67ebedbe61843185c3e8c203dfd6caffff89c9e3",
+        "size": 23549
+      },
+      "manuscript__02_background.html": {
+        "sha256": "f9add107aa939a91cb817865ad92ec1f9cfa440a65b507dd4574f00c6d02df70",
+        "size": 21315
+      },
+      "manuscript__03_methods.html": {
+        "sha256": "fa6a646f075bc0cb81f715361eeb2eef9f97c0711289f11d9e50b10ee65c12e4",
+        "size": 27032
+      },
+      "manuscript__04_results.html": {
+        "sha256": "d3439adfcb77a235bcbb2ae37dc43c6e6e788111b0f19078d9869246fd4d2fce",
+        "size": 28192
+      },
+      "manuscript__05_visualizations.html": {
+        "sha256": "68f8e099fe236dac0cf4b251328c295d9cb6f0468c53e1f8988cbd7d9a73ea6a",
+        "size": 30580
+      },
+      "manuscript__06_skill_catalog.html": {
+        "sha256": "e81a08e4fff78a60f959e13f35e1f9963a42014a2c8a4ae759e18449c855b9db",
+        "size": 21193
+      },
+      "manuscript__07_discussion_and_limitations.html": {
+        "sha256": "3c3992f2503ce08e4bad0675a80c73bdaeb8bb9c70e6022689eba2c7ae77f19d",
+        "size": 23087
+      },
+      "manuscript__08_scope_and_related_work.html": {
+        "sha256": "3e238bcb85f81a45c418a8a11e8d68dbe2b83679ba218e1998c9250391535c18",
+        "size": 22322
+      },
+      "manuscript__09_reproducibility.html": {
+        "sha256": "9f366e16f80fe36442f676382953b5633cb05ad08778cc82cf22c01354fa34ac",
+        "size": 24804
+      },
+      "manuscript__10_glossary.html": {
+        "sha256": "53d0997bf16dcd41a3905055408f44aa01d496a41ae4ea68494a37f13f524a21",
+        "size": 21460
+      },
+      "manuscript__11_scope_summary.html": {
+        "sha256": "f1596e56a9ff58623de03f64f7148839d31dbccc058dbdbd1e94bdac5c3fac7d",
+        "size": 19775
+      },
+      "manuscript__99_references.html": {
+        "sha256": "4be56530c3c08b4af61f98543a952cad24a718b0c8b3d5be038ed68d933697c0",
+        "size": 18605
+      }
+    },
+    "pdf": {
+      "pages": 26,
+      "sha256": "e7cd0fd127714318d7fcb677cfeeb8ede6ad9d9993bcc56a574c91cc21025a36",
+      "size": 1055062
+    },
+    "project": "working/FractiSkills",
+    "provenance_sha256": "a6a3a6d524a00538605f86c77bcbf44c9e20cf3a7b67d2b700f1183a08a01b1b",
+    "renderer": "87704feae0a4490ef7dad9c931d268e8c30273c2",
+    "source": "492478466e98601eb11c6b84946de02d6ec50410",
+    "tree": "a7b38373b2ed80f1c29732efaf959ab921211ec8",
+    "validation": {
+      "all_passed": true,
+      "failed": 0,
+      "figure_issues_count": 0,
+      "passed": 9,
+      "total_checks": 9
+    }
+  },
+  "producer": {
+    "binding": "scripts/z_generate_manuscript_variables.py",
+    "evidence_origin": "fixture",
+    "fixture_site_definition": "tests/conftest.py",
+    "lock_sha256": "3deb22912051d58c19693b4e38aa47ff3d8e02b5b933f7ed9e4a310fcfd0d301",
+    "network": "loopback-only namespace",
+    "preparation": "tests/prepare_manuscript_fixture.py",
+    "python": "CPython 3.15.2",
+    "skillarum_commit": "f1c0cfa1ab2afb8f32d8172b1c4053fea6628806",
+    "uv": "0.13.12"
+  },
+  "schema_version": 1,
+  "source": {
+    "commit": "492478466e98601eb11c6b84946de02d6ec50410",
+    "tree": "a7b38373b2ed80f1c29732efaf959ab921211ec8"
+  },
+  "tokens_by_chapter": {
+    "00_abstract.md": [
+      "AUGMENT_ATTEMPTS",
+      "AUGMENT_CHARS",
+      "AUGMENT_FAILED",
+      "AUGMENT_OK",
+      "AUGMENT_RATIO",
+      "CACHE_VERSION",
+      "EVIDENCE_ORIGINS",
+      "MEDIAN_WORDS_AUGMENTED",
+      "MEDIAN_WORDS_STATIC",
+      "OBSERVATION_SCOPE",
+      "OBSERVATION_WINDOW",
+      "PIPELINE_VERSION",
+      "REQUEST_COUNT",
+      "SECTION_COUNT",
+      "SITEMAP_URLS",
+      "SKILL_COUNT",
+      "TOP_DEPTH",
+      "TOTAL_CHARS",
+      "TOTAL_PAGES",
+      "TOTAL_WORDS"
+    ],
+    "01_introduction.md": [
+      "AUGMENT_ATTEMPTS",
+      "AUGMENT_OK",
+      "BASE_URL",
+      "SECTION_COUNT",
+      "SITEMAP_MISS_RATE",
+      "SITEMAP_URLS",
+      "SITEMAP_YIELD",
+      "TOTAL_PAGES",
+      "VIA_CRAWL_ONLY",
+      "VIA_SITEMAP"
+    ],
+    "02_background.md": [
+      "SITEMAP_URLS"
+    ],
+    "03_methods.md": [
+      "REQUEST_COUNT",
+      "SECTION_COUNT",
+      "SITEMAP_URL",
+      "SKILL_COUNT",
+      "TOTAL_PAGES"
+    ],
+    "04_results.md": [
+      "ALIAS_PAGES",
+      "AUGMENT_ATTEMPTS",
+      "AUGMENT_CHARS",
+      "AUGMENT_FAILED",
+      "AUGMENT_OK",
+      "AUGMENT_RATIO",
+      "AUGMENT_SKILLS",
+      "CACHE_VERSION",
+      "DEPTH_MODE_DEPTH",
+      "DEPTH_MODE_SHARE",
+      "DEPTH_TABLE",
+      "EVIDENCE_ORIGINS",
+      "MEDIAN_WORDS",
+      "MEDIAN_WORDS_AUGMENTED",
+      "MEDIAN_WORDS_STATIC",
+      "OBSERVATION_WINDOW",
+      "PIPELINE_VERSION",
+      "REQUEST_COUNT",
+      "SECTION_COUNT",
+      "SECTION_TABLE",
+      "SITEMAP_MISS_RATE",
+      "SITEMAP_URLS",
+      "SITEMAP_YIELD",
+      "SKILL_COUNT",
+      "STATIC_SKILLS",
+      "TOP_DEPTH",
+      "TOP_INDEGREE_TABLE",
+      "TOTAL_CHARS",
+      "TOTAL_PAGES",
+      "TOTAL_WORDS",
+      "VIA_CRAWL_ONLY",
+      "VIA_SITEMAP"
+    ],
+    "05_visualizations.md": [
+      "FIGURE_AUGMENTATION_CAPTION",
+      "FIGURE_AUGMENTATION_EFFECT_CAPTION",
+      "FIGURE_CORPUS_SHARE_CAPTION",
+      "FIGURE_CRAWL_DEPTH_CAPTION",
+      "FIGURE_CUMULATIVE_WORDS_CAPTION",
+      "FIGURE_DISCOVERY_FUNNEL_CAPTION",
+      "FIGURE_DISCOVERY_PROVENANCE_CAPTION",
+      "FIGURE_SECTION_ADJACENCY_CAPTION",
+      "FIGURE_SECTION_LINK_GRAPH_CAPTION",
+      "FIGURE_SITE_SECTIONS_CAPTION",
+      "FIGURE_SKILL_SIZE_DISTRIBUTION_CAPTION",
+      "FIGURE_TOP_INDEGREE_CAPTION",
+      "FIGURE_WORDS_VS_PAGES_CAPTION"
+    ],
+    "06_skill_catalog.md": [
+      "SKILL_CATALOG"
+    ],
+    "07_discussion_and_limitations.md": [
+      "AUGMENT_ATTEMPTS",
+      "AUGMENT_FAILED",
+      "AUGMENT_OK",
+      "AUGMENT_RATIO",
+      "MEDIAN_WORDS_AUGMENTED",
+      "MEDIAN_WORDS_STATIC",
+      "REQUEST_COUNT",
+      "SECTION_COUNT",
+      "SKILL_COUNT",
+      "TOTAL_PAGES",
+      "VIA_CRAWL_ONLY",
+      "VIA_SITEMAP"
+    ],
+    "08_scope_and_related_work.md": [
+      "AUGMENT_ATTEMPTS",
+      "AUGMENT_OK",
+      "BASE_URL",
+      "EVIDENCE_ORIGINS",
+      "SECTION_COUNT",
+      "SITEMAP_URLS",
+      "TOTAL_PAGES"
+    ],
+    "09_reproducibility.md": [
+      "AUGMENT_ATTEMPTS",
+      "AUGMENT_OK",
+      "SKILL_COUNT"
+    ],
+    "10_glossary.md": [],
+    "11_scope_summary.md": [
+      "AUGMENT_ATTEMPTS",
+      "AUGMENT_FAILED",
+      "AUGMENT_OK",
+      "BASE_URL",
+      "CACHE_VERSION",
+      "OBSERVATION_WINDOW",
+      "PIPELINE_VERSION",
+      "SECTION_COUNT",
+      "SKILL_COUNT",
+      "TOTAL_WORDS",
+      "VIA_CRAWL_ONLY",
+      "VIA_SITEMAP"
+    ],
+    "99_references.md": [],
+    "preamble.md": []
+  },
+  "used_token_count": 49
+}
