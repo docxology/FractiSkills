@@ -28,7 +28,7 @@ from skillarum.models import PreparedCorpus, PreparedPage, RetryConfig, SkillDra
 from skillarum.urls import is_public_http_url, same_origin
 from skillarum.utils import sha256_bytes, sha256_json
 
-from .models import BindingSpec
+from .models import BindingSpec, ResponseTooLargeError
 
 _BLOCK_ELEMENTS = {
     "p",
@@ -110,6 +110,7 @@ class AugmentedGenerator(DeterministicGenerator):
     base_url: str = ""
     bindings: tuple[BindingSpec, ...] = ()
     augment_timeout_seconds: float = 30.0
+    max_response_bytes: int = 3_000_000
     allow_private_hosts: bool = False
     receipts_path: str = ""
     retry: RetryConfig = field(default_factory=RetryConfig)
@@ -142,16 +143,38 @@ class AugmentedGenerator(DeterministicGenerator):
             follow_redirects=False,
             trust_env=False,
         ) as client:
-            response = client.get(api_url)
-        if response.status_code != 200:
-            raise ValueError(f"augmentation API returned HTTP {response.status_code}")
-        content_type = response.headers.get("content-type", "").lower()
-        if "json" not in content_type:
-            raise ValueError(f"augmentation API returned non-JSON content ({content_type})")
-        payload = json.loads(response.content.decode("utf-8"))
+            with client.stream("GET", api_url, follow_redirects=False) as response:
+                status_code = response.status_code
+                if status_code != 200:
+                    raise ValueError(f"augmentation API returned HTTP {status_code}")
+                content_type = response.headers.get("content-type", "").lower()
+                if "json" not in content_type:
+                    raise ValueError(f"augmentation API returned non-JSON content ({content_type})")
+                declared = response.headers.get("content-length")
+                if declared:
+                    try:
+                        declared_bytes = int(declared)
+                    except ValueError:
+                        declared_bytes = None
+                    if declared_bytes is not None and declared_bytes > self.max_response_bytes:
+                        raise ResponseTooLargeError(
+                            f"augmentation response exceeds byte limit: {api_url}"
+                        )
+                chunks: list[bytes] = []
+                total = 0
+                for chunk in response.iter_bytes():
+                    total += len(chunk)
+                    if total > self.max_response_bytes:
+                        raise ResponseTooLargeError(
+                            f"augmentation response exceeds byte limit: {api_url}"
+                        )
+                    chunks.append(chunk)
+                body = b"".join(chunks)
+                etag = response.headers.get("etag")
+        payload = json.loads(body.decode("utf-8"))
         if not isinstance(payload, dict):
             raise ValueError("augmentation API payload is not a JSON object")
-        return payload, response.status_code, response.headers.get("etag")
+        return payload, status_code, etag
 
     def _generate_once(self, corpus: PreparedCorpus) -> SkillDraft:
         """Augment matching corpus pages via declared same-origin GETs,

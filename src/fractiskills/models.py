@@ -16,6 +16,10 @@ from urllib.parse import parse_qs, urlparse
 import yaml
 
 
+class ResponseTooLargeError(ValueError):
+    """Raised when a streamed HTTP response exceeds its byte budget."""
+
+
 @dataclass(frozen=True)
 class BindingSpec:
     """One declared dynamic-content binding for the site.

@@ -44,6 +44,7 @@ def render_site(
             base_url=spec.base_url,
             bindings=spec.bindings,
             augment_timeout_seconds=spec.augment_timeout_seconds,
+            max_response_bytes=spec.crawl_max_response_bytes,
             allow_private_hosts=allow_private_hosts,
             receipts_path=str(receipts_path),
         )

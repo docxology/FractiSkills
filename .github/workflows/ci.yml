@@ -16,5 +16,13 @@ jobs:
 
       - uses: astral-sh/setup-uv@v10.4.2
 
+      - name: Sync
+        run: uv sync --locked --extra dev
+
+      - name: Lint
+        run: |
+          uv run --no-sync ruff check src tests scripts
+          uv run --no-sync ruff format --check src tests scripts
+
       - name: Test
-        run: uv run --no-progress --extra dev pytest -q
+        run: uv run --no-sync pytest tests/ -q --cov=src --cov-fail-under=90
