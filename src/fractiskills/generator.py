@@ -29,6 +29,7 @@ from skillarum.urls import is_public_http_url, same_origin
 from skillarum.utils import sha256_bytes, sha256_json
 
 from .models import BindingSpec, ResponseTooLargeError
+from .request_policy import RequestGate
 
 _BLOCK_ELEMENTS = {
     "p",
@@ -114,6 +115,18 @@ class AugmentedGenerator(DeterministicGenerator):
     allow_private_hosts: bool = False
     receipts_path: str = ""
     retry: RetryConfig = field(default_factory=RetryConfig)
+    user_agent: str = "FractiSkills/0.1 (+https://github.com/docxology/FractiSkills)"
+    min_delay_seconds: float = 0.0
+    _gate: RequestGate | None = field(default=None, init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        self._gate = RequestGate(
+            user_agent=self.user_agent,
+            min_delay_seconds=self.min_delay_seconds,
+            timeout_seconds=self.augment_timeout_seconds,
+            max_response_bytes=self.max_response_bytes,
+            allow_private_hosts=self.allow_private_hosts,
+        )
 
     def cache_key(self) -> str:
         """Version-stamped digest of the serialized bindings so augmentation
@@ -138,7 +151,10 @@ class AugmentedGenerator(DeterministicGenerator):
             raise ValueError(f"augmentation URL rejected as unsafe: {api_url}")
         if not same_origin(self.base_url, api_url):
             raise ValueError(f"augmentation URL rejected as cross-origin: {api_url}")
+        assert self._gate is not None
+        self._gate.prepare(api_url)
         with httpx.Client(
+            headers={"User-Agent": self.user_agent},
             timeout=self.augment_timeout_seconds,
             follow_redirects=False,
             trust_env=False,

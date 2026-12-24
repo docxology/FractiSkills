@@ -17,6 +17,76 @@ from fractiskills.publication import _skill_catalog_table, bind_manuscript
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_fetch_sitemap_respects_robots_disallow() -> None:
+    server = HTTPServer()
+    server.start()
+    base = f"http://127.0.0.1:{server.port}"
+    server.expect_request("/robots.txt").respond_with_data(
+        "User-agent: *\nDisallow: /sitemap.xml\n"
+    )
+    server.expect_request("/sitemap.xml").respond_with_data(
+        f'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"<url><loc>{base}/a</loc></url></urlset>",
+        content_type="application/xml",
+    )
+    try:
+        entries, notes = fetch_sitemap_entries(
+            f"{base}/sitemap.xml",
+            base_url=f"{base}/",
+            user_agent="SitemapAgent/2.0",
+            allow_private_hosts=True,
+        )
+        assert entries == []
+        assert any("robots.txt disallows" in note for note in notes)
+        sitemap_requests = [request for request, _ in server.log if request.path == "/sitemap.xml"]
+        assert sitemap_requests == []
+    finally:
+        server.stop()
+
+
+def test_fetch_sitemap_sends_user_agent_and_rate_limits(monkeypatch) -> None:
+    server = HTTPServer()
+    server.start()
+    base = f"http://127.0.0.1:{server.port}"
+    server.expect_request("/robots.txt").respond_with_data(
+        "User-agent: *\nAllow: /\n", content_type="text/plain"
+    )
+    server.expect_request("/sitemap2.xml").respond_with_data(
+        f'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"<url><loc>{base}/a</loc></url></urlset>",
+        content_type="application/xml",
+    )
+    server.expect_request("/sitemap.xml").respond_with_data(
+        "", status=301, headers={"Location": "/sitemap2.xml"}
+    )
+    sleeps: list[float] = []
+    monkeypatch.setattr(
+        "fractiskills.request_policy.time.sleep", lambda seconds: sleeps.append(seconds)
+    )
+    try:
+        entries, _ = fetch_sitemap_entries(
+            f"{base}/sitemap.xml",
+            base_url=f"{base}/",
+            user_agent="SitemapAgent/2.0",
+            allow_private_hosts=True,
+            min_delay_seconds=0.25,
+        )
+        assert [str(entry["url"]) for entry in entries] == [f"{base}/a"]
+        sitemap_requests = [
+            request
+            for request, _ in server.log
+            if request.path in {"/sitemap.xml", "/sitemap2.xml"}
+        ]
+        assert len(sitemap_requests) == 2
+        assert all(
+            request.headers["User-Agent"] == "SitemapAgent/2.0" for request in sitemap_requests
+        )
+        assert len(sleeps) >= 2
+        assert all(seconds >= 0.2 for seconds in sleeps)
+    finally:
+        server.stop()
+
+
 def test_fetch_sitemap_follows_redirect() -> None:
     server = HTTPServer()
     server.expect_request("/robots.txt").respond_with_data("User-agent: *\nAllow: /\n")
@@ -56,7 +126,10 @@ def test_fetch_sitemap_rejects_private_redirect_without_opt_in() -> None:
     )
     try:
         entries, notes = fetch_sitemap_entries(
-            f"{base}/sitemap.xml", base_url=f"{base}/", user_agent="Test/0.1"
+            f"{base}/sitemap.xml",
+            base_url=f"{base}/",
+            user_agent="Test/0.1",
+            respect_robots=False,
         )
         assert entries == []
         assert any("unsafe" in note for note in notes)
@@ -75,6 +148,9 @@ def test_fetch_sitemap_rejects_cross_origin_redirect() -> None:
         f'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         f"<url><loc>{second_base}/a</loc></url></urlset>",
         content_type="application/xml",
+    )
+    first.expect_request("/robots.txt").respond_with_data(
+        "User-agent: *\nAllow: /\n", content_type="text/plain"
     )
     first.expect_request("/sitemap.xml").respond_with_data(
         "", status=302, headers={"Location": f"{second_base}/evil.xml"}
@@ -109,6 +185,7 @@ def test_fetch_sitemap_rejects_oversized_response() -> None:
             base_url=f"{base}/",
             user_agent="Test/0.1",
             max_response_bytes=32,
+            respect_robots=False,
         )
         assert entries == []
         assert any("byte limit" in note for note in notes)

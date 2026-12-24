@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 from pathlib import Path
 
@@ -9,8 +10,9 @@ import pytest
 from skillarum.render import validate_skill_package
 
 from fractiskills.analysis import build_analysis
+from fractiskills.cli import main
 from fractiskills.figures import build_figures
-from fractiskills.models import load_json
+from fractiskills.models import SiteInventory, load_json
 from fractiskills.pipeline import publish_skills, render_site
 from fractiskills.publication import build_research_package
 
@@ -70,6 +72,106 @@ def test_publish_reconciles_stale_packages(loaded_spec, fixture_inventory, tmp_p
     (stale / "SKILL.md").write_text("---\nname: stale\n---\nbody\n", encoding="utf-8")
     publish_skills(output_dir, str(skills_root))
     assert not stale.exists()
+
+
+def _snapshot(root: Path) -> dict[str, bytes]:
+    return {
+        str(path.relative_to(root)): path.read_bytes()
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+def test_publish_refuses_failed_render_and_preserves_tree(
+    loaded_spec, fixture_inventory, tmp_path
+) -> None:
+    _, output_dir, _, receipt = _run_full_pipeline(loaded_spec, fixture_inventory, tmp_path)
+    skills_root = Path(receipt["skills_dir"])
+    before = _snapshot(skills_root)
+    summary_path = Path(output_dir) / "data" / "render_summary.json"
+    summary = load_json(str(summary_path))
+    summary["runs"][0]["ok"] = False
+    summary["runs"][0]["error"] = "boom"
+    summary_path.write_text(json.dumps(summary), encoding="utf-8")
+    with pytest.raises(ValueError, match="failed sections"):
+        publish_skills(output_dir, str(skills_root))
+    assert _snapshot(skills_root) == before
+
+
+def test_publish_refuses_missing_render_summary(loaded_spec, fixture_inventory, tmp_path) -> None:
+    _, output_dir, _, receipt = _run_full_pipeline(loaded_spec, fixture_inventory, tmp_path)
+    skills_root = Path(receipt["skills_dir"])
+    before = _snapshot(skills_root)
+    (Path(output_dir) / "data" / "render_summary.json").unlink()
+    with pytest.raises(ValueError, match="render summary missing"):
+        publish_skills(output_dir, str(skills_root))
+    assert _snapshot(skills_root) == before
+
+
+def test_publish_refuses_summary_inventory_mismatch(
+    loaded_spec, fixture_inventory, tmp_path
+) -> None:
+    _, output_dir, _, receipt = _run_full_pipeline(loaded_spec, fixture_inventory, tmp_path)
+    skills_root = Path(receipt["skills_dir"])
+    summary_path = Path(output_dir) / "data" / "render_summary.json"
+    summary = load_json(str(summary_path))
+    summary["runs"][0]["rendered"] = summary["runs"][0]["rendered"][:-1]
+    summary_path.write_text(json.dumps(summary), encoding="utf-8")
+    with pytest.raises(ValueError, match="rendered count does not match inventory"):
+        publish_skills(output_dir, str(skills_root))
+
+
+def test_publish_allows_partial_override(loaded_spec, fixture_inventory, tmp_path) -> None:
+    _, output_dir, _, receipt = _run_full_pipeline(loaded_spec, fixture_inventory, tmp_path)
+    skills_root = Path(receipt["skills_dir"])
+    summary_path = Path(output_dir) / "data" / "render_summary.json"
+    (Path(output_dir) / "data" / "render_summary.json").unlink()
+    receipt = publish_skills(output_dir, str(skills_root), allow_partial=True)
+    assert receipt["count"] > 0
+    assert not summary_path.exists()
+
+
+def test_cli_publish_fails_nonzero_on_failed_render(
+    loaded_spec, fixture_inventory, tmp_path, capsys
+) -> None:
+    _, output_dir, _, receipt = _run_full_pipeline(loaded_spec, fixture_inventory, tmp_path)
+    skills_root = Path(receipt["skills_dir"])
+    before = _snapshot(skills_root)
+    summary_path = Path(output_dir) / "data" / "render_summary.json"
+    summary = load_json(str(summary_path))
+    summary["runs"][0]["ok"] = False
+    summary_path.write_text(json.dumps(summary), encoding="utf-8")
+    code = main(["publish", "--output-dir", output_dir, "--skills-dir", str(skills_root)])
+    assert code == 1
+    assert "publish failed" in capsys.readouterr().err
+    assert _snapshot(skills_root) == before
+
+
+def test_build_figures_handles_empty_inventory(tmp_path) -> None:
+    inventory = SiteInventory(
+        base_url="https://x.example/",
+        sitemap_url="https://x.example/sitemap.xml",
+        generated_at="2026-01-01T00:00:00+00:00",
+        entries=(),
+    )
+    skills_dir = tmp_path / "skills"
+    skills_dir.mkdir()
+    output_dir = tmp_path / "out"
+    analysis = build_analysis(
+        output_dir=str(output_dir),
+        skills_dir=str(skills_dir),
+        inventory=inventory,
+        render_summary={
+            "generated_at": "2026-01-01T00:00:00+00:00",
+            "backend": "deterministic",
+            "evidence_origin": "fixture",
+            "runs": [],
+        },
+        publish_receipt=None,
+    )
+    registry = build_figures(analysis, output_dir=str(output_dir))
+    assert len(registry) == 13
+    assert all(Path(figure["path"]).is_file() for figure in registry)
 
 
 def test_analysis_counts_match_published_tree(loaded_spec, fixture_inventory, tmp_path) -> None:

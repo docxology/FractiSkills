@@ -75,7 +75,7 @@ def figure_site_sections(analysis: dict, output_dir: str) -> str:
     fig, ax = plt.subplots(figsize=(8.4, 0.55 * max(len(rows), 3) + 1.6))
     bars = ax.barh(names, values, color=_C_TEAL)
     ax.bar_label(bars, padding=3, fontsize=8)
-    xmax = max(values) or 1
+    xmax = max(values, default=0) or 1
     ax.set_xlim(0, xmax * 1.28)
     for index, name in enumerate(names):
         wpp = words_per_page.get(name, 0)
@@ -164,6 +164,21 @@ def figure_skill_sizes(analysis: dict, output_dir: str) -> str:
     order = sorted(sections, key=lambda a: sum(by_area[a]) / max(len(by_area[a]), 1))
     data = [by_area[area] for area in order]
     fig, ax = plt.subplots(figsize=(8.6, 0.45 * max(len(order), 3) + 1.8))
+    if not data:
+        ax.text(
+            0.5,
+            0.5,
+            "No skills rendered for this run",
+            ha="center",
+            va="center",
+            fontsize=10,
+            color=_C_GREY,
+            transform=ax.transAxes,
+        )
+        ax.set_axis_off()
+        ax.set_title("Skill size distribution by section", fontsize=11)
+        fig.tight_layout()
+        return _save(fig, f"{output_dir}/figures/fig4-skill-size-distribution.png")
     boxes = ax.boxplot(
         data,
         vert=False,
@@ -347,9 +362,9 @@ def figure_discovery_funnel(analysis: dict, output_dir: str) -> str:
     fig, ax = plt.subplots(figsize=(8.4, 3.4))
     bars = ax.barh(labels, values, color=colors)
     ax.bar_label(bars, padding=4, fontsize=9, fmt="{:,.0f}")
-    xmax = max(values) or 1
+    xmax = max(values, default=0) or 1
     ax.set_xlim(0, xmax * 1.22)
-    yield_sitemap = 100 * inv["via_sitemap"] / inv["sitemap_url_count"]
+    yield_sitemap = 100 * inv["via_sitemap"] / max(inv["sitemap_url_count"], 1)
     union_ratio = inv["discovered_pages"] / max(inv["sitemap_url_count"], 1)
     ax.annotate(
         f"sitemap yield {yield_sitemap:.0f}% · union {union_ratio:.1f}× sitemap",
@@ -462,7 +477,7 @@ def figure_augmentation_effect(analysis: dict, output_dir: str) -> str:
     ax.set_ylabel("Median skill body words")
     ratio = (medians[1] / medians[0]) if medians[0] else 0
     ax.set_title(f"What augmentation adds to a skill body (median ×{ratio:.1f})", fontsize=11)
-    ax.set_ylim(0, max(medians) * 1.22)
+    ax.set_ylim(0, max(max(medians), 1) * 1.22)
     _style_axes(ax)
     fig.tight_layout()
     path = f"{output_dir}/figures/fig10-augmentation-effect.png"
@@ -486,7 +501,7 @@ def figure_words_vs_pages(analysis: dict, output_dir: str) -> str:
     total_pages = sum(xs) or 1
     total_words = sum(ys) or 1
     avg_wpp = total_words / total_pages
-    x_max = max(xs) * 1.12
+    x_max = (max(xs) if xs else 1) * 1.12
     ax.plot(
         [0, x_max],
         [0, x_max * avg_wpp],
@@ -574,10 +589,13 @@ def figure_cumulative_words(analysis: dict, output_dir: str) -> str:
         )
     ax.set_ylabel("Cumulative share of skill words (%)")
     ax.set_xlabel("Sections, ordered by word mass")
-    ax.set_title(
-        f"Corpus concentration: the top 2 sections carry {cumulative[1]:.0f}% of {total:,} words",
-        fontsize=11,
+    concentration = (
+        f"Corpus concentration: the top 2 sections carry "
+        f"{cumulative[min(1, len(cumulative) - 1)]:.0f}% of {total:,} words"
+        if cumulative
+        else "Corpus concentration (no sections)"
     )
+    ax.set_title(concentration, fontsize=11)
     ax.set_ylim(0, 108)
     handles = [
         Line2D([0], [0], marker="o", linestyle="none", color=colors[name], label=name)
@@ -608,6 +626,21 @@ def figure_section_adjacency(analysis: dict, output_dir: str) -> str:
     sections = sorted({row["section"] for row in analysis["sections"]})
     matrix = [[edges.get((s, t), 0) for t in sections] for s in sections]
     fig, ax = plt.subplots(figsize=(8.6, 7.4))
+    if not sections:
+        ax.text(
+            0.5,
+            0.5,
+            "No section link data for this run",
+            ha="center",
+            va="center",
+            fontsize=10,
+            color=_C_GREY,
+            transform=ax.transAxes,
+        )
+        ax.set_axis_off()
+        ax.set_title("Section adjacency", fontsize=11)
+        fig.tight_layout()
+        return _save(fig, f"{output_dir}/figures/fig13-section-adjacency.png")
     image = ax.imshow(matrix, cmap="Blues", aspect="auto")
     ax.set_xticks(range(len(sections)))
     ax.set_yticks(range(len(sections)))
