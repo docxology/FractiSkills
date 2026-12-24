@@ -39,37 +39,10 @@ from .profiles import (
     section_for_path,
     slug_for_path,
 )
+from .request_policy import RequestGate
+from .request_policy import stream_get_bounded as _stream_get_bounded
 
 _SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
-
-
-def _stream_get_bounded(
-    client: httpx.Client,
-    url: str,
-    max_response_bytes: int,
-) -> tuple[int, httpx.Headers, bytes]:
-    """GET one URL without following redirects, streaming at most
-    ``max_response_bytes`` bytes and rejecting an oversized declared
-    ``Content-Length`` before reading the body."""
-    with client.stream("GET", url, follow_redirects=False) as response:
-        if response.status_code >= 400:
-            response.raise_for_status()
-        declared = response.headers.get("content-length")
-        if declared:
-            try:
-                declared_bytes = int(declared)
-            except ValueError:
-                declared_bytes = None
-            if declared_bytes is not None and declared_bytes > max_response_bytes:
-                raise ResponseTooLargeError(f"response exceeds byte limit: {url}")
-        chunks: list[bytes] = []
-        total = 0
-        for chunk in response.iter_bytes():
-            total += len(chunk)
-            if total > max_response_bytes:
-                raise ResponseTooLargeError(f"response exceeds byte limit: {url}")
-            chunks.append(chunk)
-        return response.status_code, response.headers, b"".join(chunks)
 
 
 def fetch_sitemap_entries(
@@ -80,6 +53,8 @@ def fetch_sitemap_entries(
     timeout_seconds: float = 30.0,
     max_response_bytes: int = 3_000_000,
     allow_private_hosts: bool = False,
+    min_delay_seconds: float = 0.0,
+    respect_robots: bool = True,
 ) -> tuple[list[dict[str, object]], list[str]]:
     """Fetch and parse the sitemap XML into normalized, same-origin URL
     records, following at most one redirect hop manually.
@@ -89,6 +64,13 @@ def fetch_sitemap_entries(
     Unsafe, cross-origin, and non-numeric-priority entries are downgraded to
     notes rather than errors; unparseable XML raises :class:`ValueError`."""
     notes: list[str] = []
+    gate = RequestGate(
+        user_agent=user_agent,
+        min_delay_seconds=min_delay_seconds,
+        timeout_seconds=timeout_seconds,
+        max_response_bytes=max_response_bytes,
+        allow_private_hosts=allow_private_hosts,
+    )
     with httpx.Client(
         headers={"User-Agent": user_agent},
         timeout=timeout_seconds,
@@ -96,6 +78,7 @@ def fetch_sitemap_entries(
         trust_env=False,
     ) as client:
         try:
+            gate.prepare(sitemap_url, respect_robots=respect_robots)
             status_code, headers, body = _stream_get_bounded(
                 client, sitemap_url, max_response_bytes
             )
@@ -117,10 +100,18 @@ def fetch_sitemap_entries(
                     ):
                         notes.append(f"sitemap redirect rejected as unsafe: {resolved}")
                         return [], notes
+                    try:
+                        gate.prepare(resolved, respect_robots=respect_robots)
+                    except ValueError as exc:
+                        notes.append(f"sitemap request blocked by request policy: {exc}")
+                        return [], notes
                     sitemap_url = resolved
                     _, _, body = _stream_get_bounded(client, sitemap_url, max_response_bytes)
         except ResponseTooLargeError as exc:
             notes.append(f"sitemap response rejected: {exc}")
+            return [], notes
+        except ValueError as exc:
+            notes.append(f"sitemap request blocked by request policy: {exc}")
             return [], notes
     try:
         root = ET.fromstring(body)
@@ -221,6 +212,7 @@ def discover_site(
         user_agent=spec.user_agent,
         max_response_bytes=spec.crawl_max_response_bytes,
         allow_private_hosts=allow_private_hosts,
+        min_delay_seconds=spec.crawl_min_delay_seconds,
     )
     sitemap_urls = [str(entry["url"]) for entry in sitemap_entries]
     sitemap_meta = {str(entry["url"]): entry for entry in sitemap_entries}

@@ -47,6 +47,8 @@ def render_site(
             max_response_bytes=spec.crawl_max_response_bytes,
             allow_private_hosts=allow_private_hosts,
             receipts_path=str(receipts_path),
+            user_agent=spec.user_agent,
+            min_delay_seconds=spec.crawl_min_delay_seconds,
         )
         try:
             rendered = run_profile(
@@ -129,16 +131,57 @@ def validate_skills_tree(skills_dir: str) -> tuple[int, list[str]]:
     return count, failures
 
 
+def _assert_render_complete(output_dir: str) -> None:
+    """Raise ``ValueError`` unless ``render_summary.json`` shows a complete,
+    healthy render whose sections and rendered count match the inventory."""
+    summary_path = Path(output_dir) / "data" / "render_summary.json"
+    if not summary_path.is_file():
+        raise ValueError(f"refusing to publish: render summary missing: {summary_path}")
+    try:
+        summary = RenderSummary.from_dict(json.loads(summary_path.read_text(encoding="utf-8")))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"refusing to publish: unreadable render summary: {exc}") from exc
+    failed = [run.section or run.profile_id for run in summary.runs if not run.ok]
+    if failed:
+        raise ValueError("refusing to publish: render has failed sections: " + ", ".join(failed))
+    inventory_path = Path(output_dir) / "data" / "inventory.json"
+    if not inventory_path.is_file():
+        raise ValueError(f"refusing to publish: inventory missing: {inventory_path}")
+    try:
+        inventory = SiteInventory.from_dict(json.loads(inventory_path.read_text(encoding="utf-8")))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"refusing to publish: unreadable inventory: {exc}") from exc
+    expected_sections = set(inventory.sections())
+    actual_sections = {run.section for run in summary.runs}
+    if expected_sections != actual_sections:
+        raise ValueError(
+            "refusing to publish: render sections do not match inventory "
+            f"(render={sorted(actual_sections)}, inventory={sorted(expected_sections)})"
+        )
+    rendered_total = sum(len(run.rendered) for run in summary.runs)
+    if rendered_total != len(inventory.entries):
+        raise ValueError(
+            "refusing to publish: rendered count does not match inventory "
+            f"({rendered_total} rendered, {len(inventory.entries)} in inventory)"
+        )
+
+
 def publish_skills(
     output_dir: str,
     skills_dir: str,
+    *,
+    allow_partial: bool = False,
 ) -> dict:
     """Validate and copy rendered packages into the tracked skills tree.
 
-    Reconciles: packages absent from the current render are removed so the
-    tracked tree is always a clean cut of the latest run. Writes
-    ``data/publish_receipt.json``. Returns the receipt.
+    Refuses to reconcile unless ``render_summary.json`` shows a complete,
+    healthy render matching the inventory (pass ``allow_partial=True`` to
+    override). Reconciles: packages absent from the current render are
+    removed so the tracked tree is always a clean cut of the latest run.
+    Writes ``data/publish_receipt.json``. Returns the receipt.
     """
+    if not allow_partial:
+        _assert_render_complete(output_dir)
     source_root = Path(output_dir) / "skills"
     destination_root = Path(skills_dir)
     if not source_root.is_dir():

@@ -133,10 +133,19 @@ def cmd_render(args: argparse.Namespace) -> int:
 
 def cmd_publish(args: argparse.Namespace) -> int:
     """Publish rendered packages into the tracked skills tree and write
-    publish_receipt.json. Always exits 0."""
+    publish_receipt.json. Exits 1 when the render summary is missing, failed,
+    or does not match the inventory, leaving the tracked tree untouched."""
     from .pipeline import publish_skills
 
-    receipt = publish_skills(args.output_dir, args.skills_dir)
+    try:
+        receipt = publish_skills(
+            args.output_dir,
+            args.skills_dir,
+            allow_partial=getattr(args, "allow_partial_publish", False),
+        )
+    except ValueError as exc:
+        print(f"publish failed: {exc}", file=sys.stderr)
+        return 1
     payload = {
         "count": receipt["count"],
         "skills_dir": receipt["skills_dir"],
@@ -281,6 +290,11 @@ def build_parser() -> argparse.ArgumentParser:
         "publish",
         help="validate + copy rendered skills into the tracked tree",
         parents=[common],
+    )
+    publish.add_argument(
+        "--allow-partial-publish",
+        action="store_true",
+        help="reconcile even when the render summary is failed or incomplete",
     )
     publish.set_defaults(func=cmd_publish)
 

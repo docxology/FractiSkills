@@ -161,6 +161,7 @@ class TestAugmentedGenerator:
         assert generator.cache_key() == self._generator(loaded_spec).cache_key()
 
     def test_oversized_augmentation_response_is_bounded(self, httpserver) -> None:
+        httpserver.expect_request("/robots.txt").respond_with_data("User-agent: *\nAllow: /\n")
         httpserver.expect_request("/api/big").respond_with_json({"html": "x" * 4096})
         base = httpserver.url_for("/")
         generator = AugmentedGenerator(
@@ -181,6 +182,87 @@ class TestAugmentedGenerator:
         receipt = draft.metadata["fractiskills_augmentation"][0]
         assert receipt["ok"] is False
         assert "byte limit" in receipt["error"]
+
+    def test_augmentation_sends_configured_user_agent(self, httpserver) -> None:
+        httpserver.expect_request("/robots.txt").respond_with_data("User-agent: *\nAllow: /\n")
+        httpserver.expect_request("/api/doc").respond_with_json(
+            {"html": "<p>document body</p>", "title": "Doc"}
+        )
+        base = httpserver.url_for("/")
+        generator = AugmentedGenerator(
+            base_url=base,
+            bindings=(BindingSpec(match_path="/doc.html", api_template="/api/doc"),),
+            augment_timeout_seconds=5,
+            allow_private_hosts=True,
+            user_agent="FractiSkills-Test/0.1",
+        )
+        page = PreparedPage(
+            url=f"{base}doc.html", title="Shell", headings=(), text="Loading...", links=()
+        )
+        draft = generator.generate(_corpus((page,)))
+        assert draft.metadata["fractiskills_augmentation"][0]["ok"] is True
+        api_requests = [request for request, _ in httpserver.log if request.path == "/api/doc"]
+        assert api_requests
+        assert api_requests[0].headers["User-Agent"] == "FractiSkills-Test/0.1"
+
+    def test_augmentation_respects_robots_disallow(self, httpserver) -> None:
+        httpserver.expect_request("/robots.txt").respond_with_data(
+            "User-agent: *\nDisallow: /api/\n"
+        )
+        httpserver.expect_request("/api/doc").respond_with_json(
+            {"html": "<p>document body</p>", "title": "Doc"}
+        )
+        base = httpserver.url_for("/")
+        generator = AugmentedGenerator(
+            base_url=base,
+            bindings=(BindingSpec(match_path="/doc.html", api_template="/api/doc"),),
+            augment_timeout_seconds=5,
+            allow_private_hosts=True,
+        )
+        page = PreparedPage(
+            url=f"{base}doc.html", title="Shell", headings=(), text="Loading...", links=()
+        )
+        draft = generator.generate(_corpus((page,)))
+        receipt = draft.metadata["fractiskills_augmentation"][0]
+        assert receipt["ok"] is False
+        assert "robots.txt disallows" in receipt["error"]
+        assert not [request for request, _ in httpserver.log if request.path == "/api/doc"]
+
+    def test_augmentation_enforces_minimum_request_delay(self, httpserver, monkeypatch) -> None:
+        httpserver.expect_request("/robots.txt").respond_with_data("User-agent: *\nAllow: /\n")
+        httpserver.expect_request("/api/one").respond_with_json(
+            {"html": "<p>first document</p>", "title": "One"}
+        )
+        httpserver.expect_request("/api/two").respond_with_json(
+            {"html": "<p>second document</p>", "title": "Two"}
+        )
+        sleeps: list[float] = []
+        monkeypatch.setattr(
+            "fractiskills.request_policy.time.sleep", lambda seconds: sleeps.append(seconds)
+        )
+        base = httpserver.url_for("/")
+        generator = AugmentedGenerator(
+            base_url=base,
+            bindings=(
+                BindingSpec(match_path="/one.html", api_template="/api/one"),
+                BindingSpec(match_path="/two.html", api_template="/api/two"),
+            ),
+            augment_timeout_seconds=5,
+            allow_private_hosts=True,
+            min_delay_seconds=0.5,
+        )
+        pages = (
+            PreparedPage(
+                url=f"{base}one.html", title="One", headings=(), text="Loading...", links=()
+            ),
+            PreparedPage(
+                url=f"{base}two.html", title="Two", headings=(), text="Loading...", links=()
+            ),
+        )
+        draft = generator.generate(_corpus(pages))
+        assert all(receipt["ok"] for receipt in draft.metadata["fractiskills_augmentation"])
+        assert len(sleeps) >= 2
+        assert all(seconds >= 0.4 for seconds in sleeps)
 
 
 class TestHtmlToText:
