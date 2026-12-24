@@ -24,9 +24,15 @@ from urllib.parse import urlparse
 import httpx
 from bs4 import BeautifulSoup
 from skillarum.crawler import CrawlError, WebsiteCrawler
-from skillarum.urls import normalize_url, resolve_url, same_origin
+from skillarum.urls import is_public_http_url, normalize_url, resolve_url, same_origin
 
-from .models import PageEntry, SiteInventory, SiteSpec, write_json_atomic
+from .models import (
+    PageEntry,
+    ResponseTooLargeError,
+    SiteInventory,
+    SiteSpec,
+    write_json_atomic,
+)
 from .profiles import (
     build_discovery_profile,
     build_resolve_profile,
@@ -37,16 +43,49 @@ from .profiles import (
 _SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 
 
+def _stream_get_bounded(
+    client: httpx.Client,
+    url: str,
+    max_response_bytes: int,
+) -> tuple[int, httpx.Headers, bytes]:
+    """GET one URL without following redirects, streaming at most
+    ``max_response_bytes`` bytes and rejecting an oversized declared
+    ``Content-Length`` before reading the body."""
+    with client.stream("GET", url, follow_redirects=False) as response:
+        if response.status_code >= 400:
+            response.raise_for_status()
+        declared = response.headers.get("content-length")
+        if declared:
+            try:
+                declared_bytes = int(declared)
+            except ValueError:
+                declared_bytes = None
+            if declared_bytes is not None and declared_bytes > max_response_bytes:
+                raise ResponseTooLargeError(f"response exceeds byte limit: {url}")
+        chunks: list[bytes] = []
+        total = 0
+        for chunk in response.iter_bytes():
+            total += len(chunk)
+            if total > max_response_bytes:
+                raise ResponseTooLargeError(f"response exceeds byte limit: {url}")
+            chunks.append(chunk)
+        return response.status_code, response.headers, b"".join(chunks)
+
+
 def fetch_sitemap_entries(
     sitemap_url: str,
     *,
     base_url: str,
     user_agent: str,
     timeout_seconds: float = 30.0,
+    max_response_bytes: int = 3_000_000,
+    allow_private_hosts: bool = False,
 ) -> tuple[list[dict[str, object]], list[str]]:
     """Fetch and parse the sitemap XML into normalized, same-origin URL
     records, following at most one redirect hop manually.
 
+    Redirect targets are validated for same-origin and public-host safety
+    before being fetched; unsafe or oversized responses become notes.
     Unsafe, cross-origin, and non-numeric-priority entries are downgraded to
     notes rather than errors; unparseable XML raises :class:`ValueError`."""
     notes: list[str] = []
@@ -56,21 +95,35 @@ def fetch_sitemap_entries(
         follow_redirects=False,
         trust_env=False,
     ) as client:
-        response = client.get(sitemap_url)
-    if response.status_code in {301, 302, 303, 307, 308}:
-        location = response.headers.get("location", "")
-        if location:
-            sitemap_url = resolve_url(sitemap_url, location)
-            with httpx.Client(
-                headers={"User-Agent": user_agent},
-                timeout=timeout_seconds,
-                follow_redirects=False,
-                trust_env=False,
-            ) as client:
-                response = client.get(sitemap_url)
-    response.raise_for_status()
+        try:
+            status_code, headers, body = _stream_get_bounded(
+                client, sitemap_url, max_response_bytes
+            )
+            if status_code in {301, 302, 303, 307, 308}:
+                location = headers.get("location", "")
+                if location:
+                    try:
+                        resolved = resolve_url(sitemap_url, location)
+                    except ValueError as exc:
+                        notes.append(f"sitemap redirect rejected as unsafe: {location!r}: {exc}")
+                        return [], notes
+                    if not same_origin(base_url, resolved):
+                        notes.append(f"sitemap redirect rejected as cross-origin: {resolved}")
+                        return [], notes
+                    if not is_public_http_url(
+                        resolved,
+                        allow_private=allow_private_hosts,
+                        resolve_dns=True,
+                    ):
+                        notes.append(f"sitemap redirect rejected as unsafe: {resolved}")
+                        return [], notes
+                    sitemap_url = resolved
+                    _, _, body = _stream_get_bounded(client, sitemap_url, max_response_bytes)
+        except ResponseTooLargeError as exc:
+            notes.append(f"sitemap response rejected: {exc}")
+            return [], notes
     try:
-        root = ET.fromstring(response.content)
+        root = ET.fromstring(body)
     except ET.ParseError as exc:
         raise ValueError(f"sitemap is not parseable XML: {sitemap_url}: {exc}") from exc
     entries: list[dict[str, object]] = []
@@ -166,6 +219,8 @@ def discover_site(
         spec.sitemap_url,
         base_url=spec.base_url,
         user_agent=spec.user_agent,
+        max_response_bytes=spec.crawl_max_response_bytes,
+        allow_private_hosts=allow_private_hosts,
     )
     sitemap_urls = [str(entry["url"]) for entry in sitemap_entries]
     sitemap_meta = {str(entry["url"]): entry for entry in sitemap_entries}

@@ -59,8 +59,9 @@ def _skill_catalog_table(analysis: dict) -> str:
                 f"{_md_escape(source)} | {skill['word_count']} |"
             )
     rows.append(
-        f"| **Total** | **{analysis['inventory']['discovered_pages']}** | "
-        f"**{analysis['skills']['count']}** | **{analysis['skills']['total_words']}** |"
+        f"| **Total** | **{analysis['skills']['count']}** | "
+        f"**{analysis['inventory']['discovered_pages']}** | "
+        f"**{analysis['skills']['total_words']}** |"
     )
     return "\n".join(rows)
 

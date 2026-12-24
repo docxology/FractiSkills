@@ -509,14 +509,12 @@ def figure_words_vs_pages(analysis: dict, output_dir: str) -> str:
                 color="#333333",
             )
         else:
-            cluster.append(name)
+            cluster.append(row)
     if cluster:
+        anchor = max(cluster, key=lambda row: (row["pages"], row["words"]))
         ax.annotate(
-            "small sections\n(" + ", ".join(cluster) + ")",
-            (
-                max(rows_i["pages"] for rows_i in rows if rows_i["pages"] < 10),
-                max(rows_i["words"] for rows_i in rows if rows_i["pages"] < 10),
-            ),
+            "small sections\n(" + ", ".join(str(row["section"]) for row in cluster) + ")",
+            (anchor["pages"], anchor["words"]),
             textcoords="offset points",
             xytext=(14, -4),
             fontsize=7,

@@ -10,8 +10,9 @@ from pytest_httpserver import HTTPServer
 
 from fractiskills.cli import main
 from fractiskills.discover import fetch_sitemap_entries
+from fractiskills.figures import figure_words_vs_pages
 from fractiskills.models import try_load_json
-from fractiskills.publication import bind_manuscript
+from fractiskills.publication import _skill_catalog_table, bind_manuscript
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,9 +32,86 @@ def test_fetch_sitemap_follows_redirect() -> None:
     )
     try:
         entries, _ = fetch_sitemap_entries(
-            f"{base}/sitemap.xml", base_url=f"{base}/", user_agent="Test/0.1"
+            f"{base}/sitemap.xml",
+            base_url=f"{base}/",
+            user_agent="Test/0.1",
+            allow_private_hosts=True,
         )
         assert [str(entry["url"]) for entry in entries] == [f"{base}/a"]
+    finally:
+        server.stop()
+
+
+def test_fetch_sitemap_rejects_private_redirect_without_opt_in() -> None:
+    server = HTTPServer()
+    server.start()
+    base = f"http://127.0.0.1:{server.port}"
+    server.expect_request("/sitemap2.xml").respond_with_data(
+        f'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"<url><loc>{base}/a</loc></url></urlset>",
+        content_type="application/xml",
+    )
+    server.expect_request("/sitemap.xml").respond_with_data(
+        "", status=301, headers={"Location": "/sitemap2.xml"}
+    )
+    try:
+        entries, notes = fetch_sitemap_entries(
+            f"{base}/sitemap.xml", base_url=f"{base}/", user_agent="Test/0.1"
+        )
+        assert entries == []
+        assert any("unsafe" in note for note in notes)
+    finally:
+        server.stop()
+
+
+def test_fetch_sitemap_rejects_cross_origin_redirect() -> None:
+    first = HTTPServer()
+    second = HTTPServer()
+    first.start()
+    second.start()
+    first_base = f"http://127.0.0.1:{first.port}"
+    second_base = f"http://127.0.0.1:{second.port}"
+    second.expect_request("/evil.xml").respond_with_data(
+        f'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"<url><loc>{second_base}/a</loc></url></urlset>",
+        content_type="application/xml",
+    )
+    first.expect_request("/sitemap.xml").respond_with_data(
+        "", status=302, headers={"Location": f"{second_base}/evil.xml"}
+    )
+    try:
+        entries, notes = fetch_sitemap_entries(
+            f"{first_base}/sitemap.xml",
+            base_url=f"{first_base}/",
+            user_agent="Test/0.1",
+            allow_private_hosts=True,
+        )
+        assert entries == []
+        assert second.log == []
+        assert any("cross-origin" in note for note in notes)
+    finally:
+        first.stop()
+        second.stop()
+
+
+def test_fetch_sitemap_rejects_oversized_response() -> None:
+    server = HTTPServer()
+    server.start()
+    base = f"http://127.0.0.1:{server.port}"
+    server.expect_request("/sitemap.xml").respond_with_data(
+        f'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"<url><loc>{base}/a</loc></url></urlset>",
+        content_type="application/xml",
+    )
+    try:
+        entries, notes = fetch_sitemap_entries(
+            f"{base}/sitemap.xml",
+            base_url=f"{base}/",
+            user_agent="Test/0.1",
+            max_response_bytes=32,
+        )
+        assert entries == []
+        assert any("byte limit" in note for note in notes)
     finally:
         server.stop()
 
@@ -92,6 +170,45 @@ def test_bind_manuscript_rejects_unresolved_braces(tmp_path: Path) -> None:
             output_dir=str(tmp_path / "out"),
             variables={"TOTAL_PAGES": "5"},
         )
+
+
+def test_figure_words_vs_pages_handles_mid_band_sections(tmp_path: Path) -> None:
+    (tmp_path / "figures").mkdir()
+    analysis = {
+        "sections": [
+            {"section": "A", "pages": 10, "words": 1000},
+            {"section": "B", "pages": 11, "words": 1200},
+        ]
+    }
+    path = figure_words_vs_pages(analysis, str(tmp_path))
+    assert Path(path).is_file()
+
+
+def test_skill_catalog_totals_keep_header_column_order() -> None:
+    analysis = {
+        "inventory": {"discovered_pages": 5},
+        "skills": {
+            "count": 2,
+            "total_words": 1234,
+            "records": [
+                {
+                    "area": "Core",
+                    "skill": "a",
+                    "source_urls": ["https://x/a"],
+                    "word_count": 600,
+                },
+                {
+                    "area": "Core",
+                    "skill": "b",
+                    "source_urls": ["https://x/b"],
+                    "word_count": 634,
+                },
+            ],
+        },
+    }
+    lines = _skill_catalog_table(analysis).splitlines()
+    assert lines[0] == "| Section | Skill | Source page | Words |"
+    assert lines[-1] == "| **Total** | **2** | **5** | **1234** |"
 
 
 def test_cli_all_subcommands(run_env, spec_file, capsys) -> None:

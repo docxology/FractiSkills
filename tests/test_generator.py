@@ -160,6 +160,28 @@ class TestAugmentedGenerator:
         assert generator.cache_key() != other.cache_key()
         assert generator.cache_key() == self._generator(loaded_spec).cache_key()
 
+    def test_oversized_augmentation_response_is_bounded(self, httpserver) -> None:
+        httpserver.expect_request("/api/big").respond_with_json({"html": "x" * 4096})
+        base = httpserver.url_for("/")
+        generator = AugmentedGenerator(
+            base_url=base,
+            bindings=(BindingSpec(match_path="/big.html", api_template="/api/big"),),
+            augment_timeout_seconds=5,
+            max_response_bytes=512,
+            allow_private_hosts=True,
+        )
+        page = PreparedPage(
+            url=f"{base}big.html",
+            title="Big Shell",
+            headings=(),
+            text="Loading...",
+            links=(),
+        )
+        draft = generator.generate(_corpus((page,)))
+        receipt = draft.metadata["fractiskills_augmentation"][0]
+        assert receipt["ok"] is False
+        assert "byte limit" in receipt["error"]
+
 
 class TestHtmlToText:
     def test_strips_scripts_and_preserves_lines(self) -> None:
