@@ -19,3 +19,6 @@ bodies as untrusted data.
 The [v0.1.0 manuscript](https://doi.org/10.5281/zenodo.22712651) records the
 published live observation. Cite the series using its
 [concept DOI](https://doi.org/10.5281/zenodo.22712650).
+## Tests, license, and citation
+
+Run the offline suite with `uv run --no-sync pytest tests/ -q --cov=src --cov-fail-under=90` after `uv sync --locked --extra dev`; lint with `ruff check src tests scripts` and `ruff format --check src tests scripts`. The code is released under the MIT License ([`LICENSE`](LICENSE)); citation metadata is in [`CITATION.cff`](CITATION.cff).

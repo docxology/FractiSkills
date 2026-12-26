@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "fractiskills"
 description = "One portable agent SKILL per page of the SS Vibelandia Omniversal Canvas, rendered with Skillarum, with figures and a reproducible manuscript"
 requires-python = ">=3.11"
-dynamic = ["version"]
+version = "0.1.0"
 license = { text = "MIT" }
 authors = [
     { name = "Daniel Ari Friedman", email = "daniel@activeinference.institute" },
@@ -32,8 +32,6 @@ fractiskills = "fractiskills.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.setuptools.dynamic]
-version = { attr = "fractiskills.__version__" }
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
