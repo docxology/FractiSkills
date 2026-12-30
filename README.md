@@ -1,7 +1,9 @@
 # FractiSkills
 
+Development version `2026.12.30` is [planned](CHANGELOG.md). The badges identify the published survey.
+
 [![Version DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22712651.svg)](https://doi.org/10.5281/zenodo.22712651)
-[![Version](https://img.shields.io/badge/version-0.1.0-blue)](https://github.com/docxology/FractiSkills/releases/tag/v0.1.0)
+[![Published version](https://img.shields.io/badge/published-0.1.0-blue)](https://github.com/docxology/FractiSkills/releases/tag/v0.1.0)
 
 FractiSkills uses Skillarum to organize one portable Markdown package per
 discovered page of the SS Vibelandia Omniversal Canvas. Each package records

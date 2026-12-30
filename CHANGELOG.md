@@ -1,12 +1,18 @@
 # Changelog
 
 All notable changes to this project are documented here. Format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
-adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+New development uses [calendar versions](docs/guides/versioning-and-releases.md).
 
 ## [Unreleased]
 
+## [2026.12.30] (planned)
+
 ### Fixed
+
+- Give source URLs room in the skill catalog so the word count stays visible
+  in the PDF. Preserve the complete addresses and the analyzed counts.
+- Separate development metadata from the archived live survey citation.
 
 - Publication checks packages against the inventory and render summary,
   then removes stale packages after a complete run. Rejected sitemaps,

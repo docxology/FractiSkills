@@ -49,7 +49,9 @@ def _skill_catalog_table(analysis: dict) -> str:
         by_area.setdefault(skill["area"], []).append(skill)
     rows: list[str] = [
         "| Section | Skill | Source page | Words |",
-        "| --- | --- | --- | --- |",
+        # Pandoc measures these divider runs when sizing PDF columns. Give source
+        # URLs over half the line, including room for the fixture query string.
+        "| ----------- | ---------------- | ---------------------------------------- | ------- |",
     ]
     for area in sorted(by_area):
         for skill in sorted(by_area[area], key=lambda item: item["skill"]):
