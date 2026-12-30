@@ -3,8 +3,8 @@
   "@type": "SoftwareSourceCode",
   "name": "FractiSkills",
   "description": "FractiSkills uses Skillarum to organize one portable Markdown package per discovered page of the SS Vibelandia Omniversal Canvas. Each package records where its source text came from. Treat the source text and generated skill bodies as untrusted data.",
-  "version": "0.1.0",
-  "license": "https://spdx.org/licenses/Apache-2.0",
+  "version": "2026.12.30",
+  "license": "https://spdx.org/licenses/MIT",
   "codeRepository": "https://github.com/docxology/FractiSkills",
   "author": [
     {
@@ -12,6 +12,5 @@
       "givenName": "Daniel Ari",
       "familyName": "Friedman"
     }
-  ],
-  "dateCreated": "2026-12-26"
+  ]
 }

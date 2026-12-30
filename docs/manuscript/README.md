@@ -4,6 +4,12 @@ This directory holds the authored chapters, [configuration](config.yaml),
 [bibliography](references.bib), [preamble](preamble.md), and
 [layer contract](layer_contract.yaml).
 
+In the [skill catalog](06_skill_catalog.md), the generated table gives
+the source page more than half the available width. When checking a new
+render, compare the complete URL and the adjacent word count with the
+analysis record. They should remain readable as separate columns in the
+PDF and HTML.
+
 - [Abstract](00_abstract.md), [introduction](01_introduction.md), and [background](02_background.md)
 - [Methods](03_methods.md), [results](04_results.md), and [visualizations](05_visualizations.md)
 - [Skill catalog](06_skill_catalog.md), [discussion](07_discussion_and_limitations.md),

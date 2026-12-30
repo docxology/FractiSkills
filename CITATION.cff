@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use FractiSkills, please cite it as below."
+message: "For this development version, include the commit you used. For the archived survey, see docs/releases/v0.1.0/deposit.cff."
 authors:
   - family-names: Friedman
     given-names: Daniel Ari
@@ -7,9 +7,7 @@ authors:
     email: daniel@activeinference.institute
     affiliation: Active Inference Institute, FractiAI
 title: "FractiSkills: One Portable Agent Skill per Page"
-version: 0.1.0
-doi: 10.5281/zenodo.22712650
-date-released: "2026-09-10"
+version: "2026.12.30"
 license: MIT
 repository-code: "https://github.com/docxology/FractiSkills"
 keywords:

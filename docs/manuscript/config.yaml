@@ -3,7 +3,7 @@
 paper:
   title: "FractiSkills: One Portable Agent Skill per Page"
   subtitle: "A Skillarum-backed render of the SS Vibelandia Omniversal Canvas"
-  version: "0.1.0"
+  version: "2026.12.30"
   cover:
     image: "figures/cover.png"
     alt: "Generated cover for FractiSkills: golden-ratio nested arcs carrying the site's sections around a central convergence node, one point per discovered page"
@@ -18,10 +18,14 @@ authors:
 publication:
   github_repository: "docxology/FractiSkills"
   repository_url: "https://github.com/docxology/FractiSkills"
-  year: "2026"
-  doi: "10.5281/zenodo.22712650"
-  version_doi: "10.5281/zenodo.22712651"
-  version_record: "https://zenodo.org/records/22712651"
+  release_status: "unreleased"
+  intended_version: "2026.12.30"
+  last_published_version: "0.1.0"
+  last_published:
+    year: "2026"
+    doi: "10.5281/zenodo.22712650"
+    version_doi: "10.5281/zenodo.22712651"
+    version_record: "https://zenodo.org/records/22712651"
 
 keywords:
   - "agent skills"
