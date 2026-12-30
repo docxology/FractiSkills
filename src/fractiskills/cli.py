@@ -63,7 +63,7 @@ def cmd_preflight(args: argparse.Namespace) -> int:
 
 def cmd_discover(args: argparse.Namespace) -> int:
     """Run sitemap+crawl discovery and persist the inventory; prints section
-    counts. Exit 1 when the crawl hit a limit (incomplete)."""
+    counts. Exit 1 when discovery is incomplete."""
     from .discover import discover_site
 
     spec = _spec(args)
@@ -86,7 +86,7 @@ def cmd_discover(args: argparse.Namespace) -> int:
         for name, count in payload["sections"].items():
             print(f"  {name}: {count}")
         if payload["incomplete"]:
-            print("WARNING: discovery crawl hit a limit; inventory may be incomplete")
+            print("WARNING: discovery is incomplete. Check the warnings in the inventory.")
     return 1 if payload["incomplete"] else 0
 
 
@@ -294,7 +294,7 @@ def build_parser() -> argparse.ArgumentParser:
     publish.add_argument(
         "--allow-partial-publish",
         action="store_true",
-        help="reconcile even when the render summary is failed or incomplete",
+        help="recover selected packages after incomplete discovery or rendering",
     )
     publish.set_defaults(func=cmd_publish)
 

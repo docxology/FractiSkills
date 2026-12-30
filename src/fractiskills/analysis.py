@@ -88,10 +88,19 @@ def build_analysis(
 ) -> dict:
     """Aggregate every persisted artifact into one analysis record and
     persist it as data/fractiskills_analysis.json and data/skills.csv."""
+    augmentation = _augmentation_receipts(output_dir)
+    augmentation_by_page: dict[str, dict] = {}
+    for receipt in augmentation:
+        augmentation_by_page[str(receipt.get("page_url"))] = receipt
     skills: list[dict] = []
     for area, name, skill_path, manifest_path in _iter_published_skills(skills_dir):
         skill_md = skill_path.read_text(encoding="utf-8")
         manifest = load_json(str(manifest_path))
+        # Cached packages retain their own provenance without creating new attempts.
+        sources = manifest.get("source_urls", [])
+        receipts = (manifest.get("metadata") or {}).get("fractiskills_augmentation")
+        if receipts is None:
+            receipts = [augmentation_by_page[url] for url in sources if url in augmentation_by_page]
         body = skill_md.split("---", 2)[-1]
         words = len(body.split())
         section_headings = re.findall(r"(?m)^##\s+(.+)$", body)
@@ -102,7 +111,9 @@ def build_analysis(
                 "skill_name": manifest.get("skill_name"),
                 "target_id": manifest.get("target_id"),
                 "generator": manifest.get("generator"),
-                "source_urls": manifest.get("source_urls", []),
+                "source_urls": sources,
+                "augmented": bool(receipts),
+                "augmentation_ok": any(receipt.get("ok") for receipt in receipts),
                 "description": _skill_frontmatter_description(skill_md),
                 "body_chars": len(body),
                 "word_count": words,
@@ -110,10 +121,6 @@ def build_analysis(
             }
         )
     word_counts = [skill["word_count"] for skill in skills] or [0]
-    augmentation = _augmentation_receipts(output_dir)
-    augmentation_by_page: dict[str, dict] = {}
-    for receipt in augmentation:
-        augmentation_by_page[str(receipt.get("page_url"))] = receipt
     augmentation_ok = [receipt for receipt in augmentation if receipt.get("ok")]
     aliases = [
         {"url": entry.url, "aliases": list(entry.alias_urls)}
@@ -132,10 +139,6 @@ def build_analysis(
         if not entry.via_sitemap:
             bucket["via_crawl_only"] += 1
     for skill in skills:
-        skill["augmented"] = any(url in augmentation_by_page for url in skill["source_urls"])
-        skill["augmentation_ok"] = any(
-            augmentation_by_page.get(url, {}).get("ok") for url in skill["source_urls"]
-        )
         bucket = sections.setdefault(
             skill["area"],
             {"section": skill["area"], "pages": 0, "via_sitemap": 0, "via_crawl_only": 0},

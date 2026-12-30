@@ -6,6 +6,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Publication checks packages against the inventory and render summary,
+  then removes stale packages after a complete run. Rejected sitemaps,
+  malformed locations, partial responses, missed seed traversals, and
+  conflicting page results block ordinary publication. Explicit recovery
+  requires a nonempty selection.
+- Augmentation totals count only attempts from the latest render.
+- Site specifications round-trip through YAML with `id` and `name`, and the
+  results chapter labels the modal depth once.
+
 ### Changed
 
 - Removed the unused `_resolve_evidence_origin` backward-compatibility alias
