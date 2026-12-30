@@ -140,8 +140,8 @@ class SiteSpec:
     def to_dict(self) -> dict[str, Any]:
         """Serialize back to the nested mapping form (inverse of from_mapping)."""
         return {
-            "profile_id": self.profile_id,
-            "profile_name": self.profile_name,
+            "id": self.profile_id,
+            "name": self.profile_name,
             "base_url": self.base_url,
             "sitemap_url": self.sitemap_url,
             "user_agent": self.user_agent,
@@ -215,7 +215,7 @@ class PageEntry:
 
 @dataclass(frozen=True)
 class SiteInventory:
-    """The complete discovered page set for one origin."""
+    """Discovered pages for one origin, with incomplete coverage flagged for publication."""
 
     base_url: str
     sitemap_url: str

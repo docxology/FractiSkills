@@ -34,7 +34,7 @@ d^\ast \;=\; \operatorname*{arg\,max}_{d}\, |\mathcal{P}_d|,
 s^\ast \;=\; \frac{|\mathcal{P}_{d^\ast}|}{|\mathcal{P}|},
 $$ {#eq:depth_mode}
 
-gives the modal depth {{DEPTH_MODE_DEPTH}} holding {{DEPTH_MODE_SHARE}} of all pages, with the deepest page found at depth {{TOP_DEPTH}}. The full histogram follows.
+identifies {{DEPTH_MODE_DEPTH}} as the most common category, accounting for {{DEPTH_MODE_SHARE}} of all pages. The deepest page was found at depth {{TOP_DEPTH}}. The full histogram follows.
 
 {{DEPTH_TABLE}}
 

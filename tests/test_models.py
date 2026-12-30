@@ -25,6 +25,17 @@ class TestSiteSpec:
         assert spec.base_url.startswith("http://127.0.0.1:")
         assert len(spec.bindings) == 2
 
+    def test_site_spec_roundtrip(self, loaded_spec: SiteSpec, tmp_path: Path) -> None:
+        mapping = loaded_spec.to_dict()
+        assert (mapping["id"], mapping["name"]) == (
+            loaded_spec.profile_id,
+            loaded_spec.profile_name,
+        )
+        assert SiteSpec.from_mapping(mapping) == loaded_spec
+        path = tmp_path / "effective.yaml"
+        path.write_text(yaml.safe_dump(mapping), encoding="utf-8")
+        assert SiteSpec.load(str(path)) == loaded_spec
+
     def test_missing_required_field_raises(self, tmp_path: Path) -> None:
         path = tmp_path / "bad.yaml"
         path.write_text(yaml.safe_dump({"id": "x", "name": "X"}))
