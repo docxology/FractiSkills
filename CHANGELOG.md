@@ -6,6 +6,11 @@ New development uses [calendar versions](docs/guides/versioning-and-releases.md)
 
 ## [Unreleased]
 
+### Security
+
+- Raise the Python floor to 3.11.5 and refresh the lockfile to soupsieve 4.1.6,
+  removing the vulnerable soupsieve 2.10 resolution used below Python 3.11.5.
+
 ## [2026.12.30] (planned)
 
 ### Fixed

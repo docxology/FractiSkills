@@ -5,7 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fractiskills"
 description = "One portable agent SKILL per page of the SS Vibelandia Omniversal Canvas, rendered with Skillarum, with figures and a reproducible manuscript"
-requires-python = ">=3.11"
+# soupsieve 4.x requires Python >=3.11.5; keep the floor aligned so the lock
+# cannot resolve the vulnerable soupsieve 2.10.
+requires-python = ">=3.11.5"
 version = "2026.12.30"
 license = { text = "MIT" }
 authors = [
