@@ -229,28 +229,39 @@ def cmd_run(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     """Build the fractiskills parser; all subcommands share --spec,
     --output-dir, --skills-dir, and --json defaults."""
-    common = argparse.ArgumentParser(add_help=False)
-    common.add_argument(
-        "--spec",
-        default="data/sources/ssvibelandia.yaml",
-        help="site spec YAML (default: data/sources/ssvibelandia.yaml)",
-    )
-    common.add_argument(
-        "--output-dir",
-        default="output",
-        help="generated-output root (default: output)",
-    )
-    common.add_argument(
-        "--skills-dir",
-        default="skills",
-        help="tracked canonical skills tree (default: skills)",
-    )
-    common.add_argument("--json", action="store_true", help="machine-readable output")
+
+    def shared_options(*, defaults: bool) -> argparse.ArgumentParser:
+        common = argparse.ArgumentParser(add_help=False)
+        common.add_argument(
+            "--spec",
+            default="data/sources/ssvibelandia.yaml" if defaults else argparse.SUPPRESS,
+            help="site spec YAML (default: data/sources/ssvibelandia.yaml)",
+        )
+        common.add_argument(
+            "--output-dir",
+            default="output" if defaults else argparse.SUPPRESS,
+            help="generated-output root (default: output)",
+        )
+        common.add_argument(
+            "--skills-dir",
+            default="skills" if defaults else argparse.SUPPRESS,
+            help="tracked canonical skills tree (default: skills)",
+        )
+        common.add_argument(
+            "--json",
+            action="store_true",
+            default=False if defaults else argparse.SUPPRESS,
+            help="machine-readable output",
+        )
+        return common
+
+    # Child parsing must not replace an option already supplied on the root.
+    common = shared_options(defaults=False)
 
     parser = argparse.ArgumentParser(
         prog="fractiskills",
         description="One portable agent SKILL per page of the SS Vibelandia Canvas",
-        parents=[common],
+        parents=[shared_options(defaults=True)],
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

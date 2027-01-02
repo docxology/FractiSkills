@@ -6,10 +6,37 @@ import json
 import shutil
 from pathlib import Path
 
-from fractiskills.cli import main
+from fractiskills.cli import build_parser, main
 from fractiskills.models import write_json_atomic
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_shared_options_work_before_and_after_subcommand() -> None:
+    parser = build_parser()
+    options = [
+        "--spec",
+        "custom.yaml",
+        "--output-dir",
+        "custom-output",
+        "--skills-dir",
+        "custom-skills",
+        "--json",
+    ]
+
+    before = parser.parse_args([*options, "preflight"])
+    after = parser.parse_args(["preflight", *options])
+
+    assert vars(before) == vars(after)
+    assert (before.spec, before.output_dir, before.skills_dir, before.json) == (
+        "custom.yaml",
+        "custom-output",
+        "custom-skills",
+        True,
+    )
+    defaults = parser.parse_args(["preflight"])
+    assert defaults.spec == "data/sources/ssvibelandia.yaml"
+    assert not defaults.json
 
 
 def test_discover_and_validate_cli_json(run_env, spec_file, capsys) -> None:
