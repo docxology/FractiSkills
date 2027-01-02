@@ -229,6 +229,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     """Build the fractiskills parser; all subcommands share --spec,
     --output-dir, --skills-dir, and --json defaults."""
+
     def shared_options(*, defaults: bool) -> argparse.ArgumentParser:
         common = argparse.ArgumentParser(add_help=False)
         common.add_argument(
