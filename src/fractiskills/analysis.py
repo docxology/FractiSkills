@@ -43,14 +43,15 @@ def _iter_published_skills(skills_dir: str):
                 yield area_dir.name, skill_dir.name, skill_path, manifest_path
 
 
-def _load_run_manifests(output_dir: str) -> dict[str, dict]:
-    """Load every runs/<name>/manifest.json keyed by run name, silently
-    skipping missing or unreadable manifests."""
+def _load_run_manifests(output_dir: str, run_ids: set[str] | None = None) -> dict[str, dict]:
+    """Load selected run manifests by name, skipping missing or unreadable files."""
     manifests: dict[str, dict] = {}
     runs_root = Path(output_dir) / "runs"
     if not runs_root.is_dir():
         return manifests
     for run_dir in sorted(runs_root.iterdir()):
+        if run_ids is not None and run_dir.name not in run_ids:
+            continue
         manifest_path = run_dir / "manifest.json"
         if not manifest_path.is_file():
             continue
@@ -86,8 +87,11 @@ def build_analysis(
     render_summary: dict | None = None,
     publish_receipt: dict | None = None,
 ) -> dict:
-    """Aggregate every persisted artifact into one analysis record and
-    persist it as data/fractiskills_analysis.json and data/skills.csv."""
+    """Aggregate persisted artifacts and write the analysis JSON and skill CSV.
+
+    An available render summary restricts run statistics to its successful
+    sections. With no summary, the analysis accepts historical run manifests.
+    """
     augmentation = _augmentation_receipts(output_dir)
     augmentation_by_page: dict[str, dict] = {}
     for receipt in augmentation:
@@ -211,7 +215,14 @@ def build_analysis(
     static_median = statistics.median(static_words) if static_words else 0
     heavy_section = max(sections.values(), key=lambda b: b.get("words", 0), default=None)
     biggest_section = max(sections.values(), key=lambda b: b.get("pages", 0), default=None)
-    run_manifests = _load_run_manifests(output_dir)
+    selected_run_ids = None
+    if render_summary is not None:
+        selected_run_ids = {
+            run["run_id"]
+            for run in render_summary.get("runs", [])
+            if run.get("ok") is True and isinstance(run.get("run_id"), str)
+        }
+    run_manifests = _load_run_manifests(output_dir, selected_run_ids)
     successful_runs = {
         name: manifest
         for name, manifest in run_manifests.items()
