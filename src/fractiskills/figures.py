@@ -7,6 +7,7 @@ color is the colorblind-safe Okabe-Ito palette throughout.
 
 from __future__ import annotations
 
+import inspect
 import itertools
 import math
 import statistics
@@ -179,14 +180,19 @@ def figure_skill_sizes(analysis: dict, output_dir: str) -> str:
         ax.set_title("Skill size distribution by section", fontsize=11)
         fig.tight_layout()
         return _save(fig, f"{output_dir}/figures/fig4-skill-size-distribution.png")
+    parameters = inspect.signature(ax.boxplot).parameters
+    boxplot_options = (
+        {"orientation": "horizontal"} if "orientation" in parameters else {"vert": False}
+    )
+    label_parameter = "tick_labels" if "tick_labels" in parameters else "labels"
     boxes = ax.boxplot(
         data,
-        vert=False,
-        tick_labels=order,
         showfliers=True,
         flierprops={"markersize": 2.5, "alpha": 0.5},
         patch_artist=True,
         medianprops={"color": _C_RED, "linewidth": 1.4},
+        **{label_parameter: order},
+        **boxplot_options,
     )
     section_colors = _section_colors(sections)
     for box, area in zip(boxes["boxes"], order, strict=True):
