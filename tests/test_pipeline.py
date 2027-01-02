@@ -738,6 +738,7 @@ def test_analysis_counts_match_published_tree(loaded_spec, fixture_inventory, tm
     assert (Path(output_dir) / "data" / "skills.csv").is_file()
 
 
+@pytest.mark.filterwarnings("error::matplotlib.MatplotlibDeprecationWarning")
 def test_figures_and_research_package_bind(loaded_spec, fixture_inventory, tmp_path) -> None:
     inventory, output_dir, _, receipt = _run_full_pipeline(loaded_spec, fixture_inventory, tmp_path)
     analysis = build_analysis(
