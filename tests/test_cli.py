@@ -6,6 +6,8 @@ import json
 import shutil
 from pathlib import Path
 
+import pytest
+
 from fractiskills.cli import build_parser, main
 from fractiskills.models import write_json_atomic
 
@@ -37,6 +39,41 @@ def test_shared_options_work_before_and_after_subcommand() -> None:
     defaults = parser.parse_args(["preflight"])
     assert defaults.spec == "data/sources/ssvibelandia.yaml"
     assert not defaults.json
+
+
+@pytest.mark.parametrize("json_output", [False, True])
+def test_preflight_rejects_file_as_output_directory(
+    tmp_path, spec_file, capsys, json_output
+) -> None:
+    output = tmp_path / "output"
+    output.write_text("keep this file", encoding="utf-8")
+    flags = ["--json"] if json_output else []
+
+    code = main(["preflight", "--spec", str(spec_file), "--output-dir", str(output), *flags])
+
+    result = capsys.readouterr()
+    assert code == 1
+    assert not result.out
+    assert f"cannot write to output directory {output}" in result.err
+    assert output.read_text(encoding="utf-8") == "keep this file"
+
+
+@pytest.mark.parametrize("json_output", [False, True])
+def test_preflight_leaves_nested_output_ready(tmp_path, spec_file, capsys, json_output) -> None:
+    output = tmp_path / "nested" / "output"
+    flags = ["--json"] if json_output else []
+
+    code = main(["preflight", "--spec", str(spec_file), "--output-dir", str(output), *flags])
+
+    result = capsys.readouterr()
+    assert code == 0
+    assert not result.err
+    assert output.is_dir()
+    assert not list(output.iterdir())
+    if json_output:
+        assert set(json.loads(result.out)) == {"profile_id", "base_url", "bindings", "origin"}
+    else:
+        assert "output/ writable" in result.out
 
 
 def test_discover_and_validate_cli_json(run_env, spec_file, capsys) -> None:

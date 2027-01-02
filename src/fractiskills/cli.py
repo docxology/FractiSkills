@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 from .models import SiteSpec, resolve_evidence_origin
@@ -37,9 +38,17 @@ def _analysis_record(args: argparse.Namespace) -> dict:
 
 
 def cmd_preflight(args: argparse.Namespace) -> int:
-    """Verify the site spec loads, report bindings and origin policy, and
-    confirm the output directory is writable. Exits 0 on a loadable spec."""
+    """Verify the site spec and output writability before reporting success."""
     spec = _spec(args)
+    output_dir = Path(args.output_dir)
+    try:
+        output_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryFile(dir=output_dir) as probe:
+            probe.write(b"preflight\n")
+    except OSError as error:
+        print(f"cannot write to output directory {output_dir}: {error}", file=sys.stderr)
+        return 1
+
     if args.json:
         print(
             json.dumps(
@@ -56,7 +65,6 @@ def cmd_preflight(args: argparse.Namespace) -> int:
         print(f"spec ok: {spec.profile_id} -> {spec.base_url}")
         print(f"bindings: {len(spec.bindings)} declared")
         print(f"origin resolution: {resolve_evidence_origin('auto', spec.base_url)}")
-        Path(args.output_dir).mkdir(exist_ok=True)
         print("output/ writable")
     return 0
 
