@@ -738,6 +738,49 @@ def test_analysis_counts_match_published_tree(loaded_spec, fixture_inventory, tm
     assert (Path(output_dir) / "data" / "skills.csv").is_file()
 
 
+@pytest.mark.parametrize(
+    ("runs", "expected_ids", "expected_count", "expected_origins"),
+    [
+        (
+            [{"run_id": "current", "ok": True}, {"run_id": "old", "ok": False}],
+            ["current"],
+            3,
+            ["fixture"],
+        ),
+        ([], [], 0, []),
+        (None, ["current", "old"], 10, ["fixture", "unknown"]),
+    ],
+)
+def test_analysis_counts_only_current_render_runs(
+    tmp_path, runs, expected_ids, expected_count, expected_origins
+) -> None:
+    inventory = SiteInventory(
+        base_url="https://x.example/",
+        sitemap_url="https://x.example/sitemap.xml",
+        generated_at="2026-01-01T00:00:00+00:00",
+        entries=(),
+    )
+    output_dir = tmp_path / "out"
+    skills_dir = tmp_path / "skills"
+    skills_dir.mkdir()
+    for name, count, origin in (("old", 7, "unknown"), ("current", 3, "fixture")):
+        write_json_atomic(
+            str(output_dir / "runs" / name / "manifest.json"),
+            {"state": "rendered", "request_count": count, "evidence_origin": origin},
+        )
+
+    analysis = build_analysis(
+        output_dir=str(output_dir),
+        skills_dir=str(skills_dir),
+        inventory=inventory,
+        render_summary={"runs": runs} if runs is not None else None,
+    )
+
+    assert analysis["runs"]["successful"] == expected_ids
+    assert analysis["runs"]["request_count"] == expected_count
+    assert analysis["runs"]["evidence_origins"] == expected_origins
+
+
 @pytest.mark.filterwarnings("error::matplotlib.MatplotlibDeprecationWarning")
 def test_figures_and_research_package_bind(loaded_spec, fixture_inventory, tmp_path) -> None:
     inventory, output_dir, _, receipt = _run_full_pipeline(loaded_spec, fixture_inventory, tmp_path)
