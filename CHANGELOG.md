@@ -6,6 +6,12 @@ New development uses [calendar versions](docs/guides/versioning-and-releases.md)
 
 ## [Unreleased]
 
+### Fixed
+
+- Check that `fractiskills preflight` can write to the output directory
+  in both text and `--json` modes. Create missing parent directories and
+  exit with status 1 if the write check fails. The error goes to stderr.
+
 ### Security
 
 - Raise the Python floor to 3.11.5 and refresh the lockfile to soupsieve 4.1.6,

@@ -19,4 +19,11 @@ uv run --no-sync pytest tests/ -q --cov=src --cov-fail-under=90
 
 ## Expected results
 
-All lint/test commands exit 0 and `check_compliance.py --root .` passes all required checks.
+All lint and test commands exit 0. With
+[`template_docxology_public`](https://github.com/docxology/template_docxology_public)
+checked out alongside FractiSkills, run the public standard checker from the
+FractiSkills root. All required checks must pass.
+
+```bash
+uv run --no-sync python ../template_docxology_public/scripts/check_compliance.py --root .
+```
